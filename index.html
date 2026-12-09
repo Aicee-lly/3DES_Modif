@@ -6,7 +6,7 @@
     <title>Modified Triple DES - Kelompok Hytam</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f9; color: #333; line-height: 1.6; padding: 20px; }
-        .container { max-width: 900px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .container { max-width: 1000px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         h1 { text-align: center; color: #2c3e50; margin-bottom: 5px; }
         .subtitle { text-align: center; color: #7f8c8d; margin-bottom: 20px; }
         .form-group { margin-bottom: 15px; }
@@ -23,44 +23,69 @@
         .result h3 { margin-top: 0; color: #16a085; }
 
         .flow-container { margin-top: 30px; padding: 20px; background: #fff; border: 1px solid #ddd; border-radius: 8px; }
-        .flow-step { margin-bottom: 15px; padding-left: 25px; position: relative; border-left: 2px solid #3498db; }
-        .flow-step::before { content: ''; position: absolute; left: -7px; top: 0; width: 12px; height: 12px; background: #3498db; border-radius: 50%; }
-        .flow-step h4 { margin: 0 0 5px 0; color: #2980b9; }
-        .flow-step p { margin: 0; font-size: 0.95em; color: #555; }
+        .flow-step { margin-bottom: 15px; padding: 15px; background: #f8f9fa; border-radius: 6px; border-left: 4px solid #3498db; }
+        .flow-step h4 { margin: 0 0 8px 0; color: #2980b9; font-size: 1em; }
+        .flow-step p { margin: 0; font-size: 0.9em; color: #555; font-family: monospace; word-break: break-all; }
+        .flow-step .label { font-weight: bold; color: #2c3e50; }
         .highlight { color: #e74c3c; font-weight: bold; }
+        .step-block { background: #ecf0f1; padding: 10px; border-radius: 4px; margin-top: 8px; font-size: 0.85em; }
+        .binary-display { background: #2c3e50; color: #2ecc71; padding: 10px; border-radius: 4px; font-size: 0.75em; overflow-x: auto; white-space: pre; max-height: 200px; }
+        .round-detail { background: #fdf6e3; border: 1px solid #f1c40f; border-radius: 4px; padding: 8px; margin-top: 6px; font-size: 0.8em; display: none; }
+        .round-detail.visible { display: block; }
+        .toggle-btn { background: #95a5a6; color: white; border: none; padding: 4px 10px; border-radius: 3px; cursor: pointer; font-size: 0.75em; margin-top: 4px; }
+        .toggle-btn:hover { background: #7f8c8d; }
 
         .info { font-size: 0.85em; color: #7f8c8d; background: #f9f9f9; padding: 15px; border-radius: 4px; margin-top: 20px; border: 1px dashed #ccc; }
+
+        .progress-bar { height: 4px; background: #ecf0f1; border-radius: 2px; overflow: hidden; margin: 10px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #3498db, #2ecc71); transition: width 0.3s; }
+
+        .block-selector { margin-bottom: 15px; padding: 10px; background: #e8f6f3; border-radius: 4px; }
+        .block-selector label { display: inline-block; margin-right: 10px; }
+        .block-selector select { padding: 5px; border-radius: 3px; border: 1px solid #ddd; }
+
+        .mode-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8em; font-weight: bold; }
+        .mode-encrypt { background: #3498db; color: white; }
+        .mode-decrypt { background: #e67e22; color: white; }
+
+        .key-schedule { font-size: 0.75em; background: #f0f0f0; padding: 8px; border-radius: 4px; overflow-x: auto; }
+        .key-schedule table { width: 100%; border-collapse: collapse; }
+        .key-schedule th, .key-schedule td { padding: 4px 8px; border: 1px solid #ddd; text-align: center; }
     </style>
 </head>
 <body>
 
 <div class="container">
     <h1>Modified Triple DES</h1>
-    <p class="subtitle">Implementasi Khusus: S-Box dipindahkan ke Akhir Tahap DES</p>
+    <p class="subtitle">S-Box dipindahkan ke akhir setiap tahap DES | Mode EDE</p>
 
     <div class="form-group">
-        <label for="plaintext">Input (Plainteks/Chiperteks):</label>
-        <input type="text" id="plaintext" placeholder="Masukkan teks atau hex..." value="HELLO123">
+        <label for="plaintext">Input (Plainteks / Cipherteks):</label>
+        <input type="text" id="plaintext" placeholder="Masukkan teks atau hex... (contoh: AABBCCDDEE)" value="AABBCCDDEE">
     </div>
 
     <div class="key-grid">
         <div class="form-group">
-            <label for="key1">KEY 1 (Hex 16):</label>
-            <input type="text" id="key1" value="133457799BBCDFF1">
+            <label for="key1">KEY 1 (Hex 16 digit):</label>
+            <input type="text" id="key1" value="133457799BBCDFF1" maxlength="16">
         </div>
         <div class="form-group">
-            <label for="key2">KEY 2 (Hex 16):</label>
-            <input type="text" id="key2" value="0123456789ABCDEF">
+            <label for="key2">KEY 2 (Hex 16 digit):</label>
+            <input type="text" id="key2" value="0123456789ABCDEF" maxlength="16">
         </div>
         <div class="form-group">
-            <label for="key3">KEY 3 (Hex 16):</label>
-            <input type="text" id="key3" value="FEDCBA9876543210">
+            <label for="key3">KEY 3 (Hex 16 digit):</label>
+            <input type="text" id="key3" value="FEDCBA9876543210" maxlength="16">
         </div>
     </div>
 
     <div class="button-group">
-        <button onclick="processCrypto('encrypt')">Mulai Enkripsi</button>
-        <button onclick="processCrypto('decrypt')" class="btn-decrypt">Mulai Dekripsi</button>
+        <button onclick="processCrypto('encrypt')">
+            <span class="mode-badge mode-encrypt">ENKRIPSI</span> Plaintext → Ciphertext
+        </button>
+        <button onclick="processCrypto('decrypt')" class="btn-decrypt">
+            <span class="mode-badge mode-decrypt">DEKRIPSI</span> Ciphertext → Plaintext
+        </button>
     </div>
 
     <div id="resultOutput" class="result" style="display: none;">
@@ -69,177 +94,701 @@
         <p><strong>Teks:</strong> <span id="textResult"></span></p>
     </div>
 
+    <div class="block-selector" id="blockSelector" style="display: none;">
+        <label>Blok ke-</label>
+        <select id="blockSelect" onchange="updateFlowDisplay()"></select>
+        <span id="blockInfo"></span>
+    </div>
+
     <div id="flowExplanation" class="flow-container" style="display: none;">
-        <h3 style="text-align: center; border-bottom: 2px solid #f1f1f1; padding-bottom: 10px;">Alur Proses (Step-by-Step)</h3>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 2px solid #f1f1f1; padding-bottom: 10px;">
+            <h3 style="margin: 0;">Alur Proses Real-time (Step-by-Step)</h3>
+            <div>
+                <label style="margin-right: 10px; font-size: 0.9em;">Detail putaran:</label>
+                <select id="roundDetailLevel" onchange="updateFlowDisplay()">
+                    <option value="summary">Ringkasan</option>
+                    <option value="full">Detail 16 Putaran</option>
+                </select>
+            </div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
         <div id="stepsList"></div>
     </div>
 
     <div class="info">
-        <strong>Aturan Modifikasi Kelompok Hytam:</strong>
-        <p>Berbeda dengan DES standar di mana S-Box berada di dalam fungsi <i>f</i> pada setiap putaran, pada modifikasi ini:</p>
+        <strong>Alur Modifikasi Triple DES (Kelompok Hytam):</strong>
         <ol>
-            <li><b>16 Putaran Feistel:</b> Hanya melakukan Ekspansi, XOR Kunci, dan Permutasi P. S-Box dilewati.</li>
-            <li><b>Post-Round S-Box:</b> Seluruh output 64-bit dari putaran ke-16 dikumpulkan, lalu dikenakan transformasi S-Box (S1-S8) sekaligus sebelum permutasi akhir (FP).</li>
+            <li><b>Padding:</b> Plainteks di-padding hingga 64 bit (16 hex). Nilai padding = jumlah hex yang kurang (contoh: kurang 6 → 060606).</li>
+            <li><b>Bagi 2:</b> 64 bit dibagi L0 (32 bit kiri) dan R0 (32 bit kanan).</li>
+            <li><b>Key Schedule:</b> K1, K2, K3 → PC-1 → C/D → 16 putaran rotasi → PC-2 → 16 subkey 48 bit per kunci.</li>
+            <li><b>Fungsi f Modifikasi:</b> E(R) XOR K → Fold 48→32 bit → P(Y) — <u>tanpa S-Box</u> di dalam putaran.</li>
+            <li><b>Feistel 16 Putaran:</b> Lᵢ = Rᵢ₋₁; Rᵢ = Lᵢ₋₁ XOR f(Rᵢ₋₁, Kᵢ). Setelah putaran 16: SWAP (A=R16, B=L16).</li>
+            <li><b>S-Box Akhir (SubFinal):</b> Setiap 32-bit dibagi 8 nibble, tiap nibble lewat S-box 4-bit bijektif (S1-S8).</li>
+            <li><b>3DES Mod (EDE):</b> C = ENC_Mod(K3, DEC_Mod(K2, ENC_Mod(K1, P))).</li>
+            <li><b>Dekripsi:</b> P = DEC_Mod(K1, ENC_Mod(K2, DEC_Mod(K3, C))).</li>
         </ol>
     </div>
 </div>
 
 <script>
-    // --- KONSTANTA DES STANDAR ---
-    const IP = [58, 50, 42, 34, 26, 18, 10, 2, 60, 52, 44, 36, 28, 20, 12, 4, 62, 54, 46, 38, 30, 22, 14, 6, 64, 56, 48, 40, 32, 24, 16, 8, 57, 49, 41, 33, 25, 17, 9, 1, 59, 51, 43, 35, 27, 19, 11, 3, 61, 53, 45, 37, 29, 21, 13, 5, 63, 55, 47, 39, 31, 23, 15, 7];
-    const FP = [40, 8, 48, 16, 56, 24, 64, 32, 39, 7, 47, 15, 55, 23, 63, 31, 38, 6, 46, 14, 54, 22, 62, 30, 37, 5, 45, 13, 53, 21, 61, 29, 36, 4, 44, 12, 52, 20, 60, 28, 35, 3, 43, 11, 51, 19, 59, 27, 34, 2, 42, 10, 50, 18, 58, 26, 33, 1, 41, 9, 49, 17, 57, 25];
-    const E = [32, 1, 2, 3, 4, 5, 4, 5, 6, 7, 8, 9, 8, 9, 10, 11, 12, 13, 12, 13, 14, 15, 16, 17, 16, 17, 18, 19, 20, 21, 20, 21, 22, 23, 24, 25, 24, 25, 26, 27, 28, 29, 28, 29, 30, 31, 32, 1];
-    const P = [16, 7, 20, 21, 29, 12, 28, 17, 1, 15, 23, 26, 5, 18, 31, 10, 2, 8, 24, 14, 32, 27, 3, 9, 19, 13, 30, 6, 22, 11, 4, 25];
-    const S_BOXES = [
-        [[14,4,13,1,2,15,11,8,3,10,6,12,5,9,0,7],[0,15,7,4,14,2,13,1,10,6,12,11,9,5,3,8],[4,1,14,8,13,6,2,11,15,12,9,7,3,10,5,0],[15,12,8,2,4,9,1,7,5,11,3,14,10,0,6,13]],
-        [[15,1,8,14,6,11,3,4,9,7,2,13,12,0,5,10],[3,13,4,7,15,2,8,14,12,0,1,10,6,9,11,5],[0,14,7,11,10,4,13,1,5,8,12,6,9,3,2,15],[13,8,10,1,3,15,4,2,11,6,7,12,0,5,14,9]],
-        [[10,0,9,14,6,3,15,5,1,13,12,7,11,4,2,8],[13,7,0,9,3,4,6,10,2,8,5,14,12,11,15,1],[13,6,4,9,8,15,3,0,11,1,2,12,5,10,14,7],[1,10,13,0,6,9,8,7,4,15,14,3,11,5,2,12]],
-        [[7,13,14,3,0,6,9,10,1,2,8,5,11,12,4,15],[13,8,11,5,6,15,0,3,4,7,2,12,1,10,14,9],[10,6,9,0,12,11,7,13,15,1,3,14,5,2,8,4],[3,15,0,6,10,1,13,8,9,4,5,11,12,7,2,14]],
-        [[2,12,4,1,7,10,11,6,8,5,3,15,13,0,14,9],[14,11,2,12,4,7,13,1,5,0,15,10,3,9,8,6],[4,2,1,11,10,13,7,8,15,9,12,5,6,3,0,14],[11,8,12,7,1,14,2,13,6,15,0,9,10,4,5,3]],
-        [[12,1,10,15,9,2,6,8,0,13,3,4,14,7,5,11],[10,15,4,2,7,12,9,5,6,1,13,14,0,11,3,8],[9,14,15,5,2,8,12,3,7,0,4,10,1,13,11,6],[4,3,2,12,9,5,15,10,11,14,1,7,6,0,8,13]],
-        [[4,11,2,14,15,0,8,13,3,12,9,7,5,10,6,1],[13,0,11,7,4,9,1,10,14,3,5,12,2,15,8,6],[1,4,11,13,12,3,7,14,10,15,6,8,0,5,9,2],[6,11,13,8,1,4,10,7,9,5,0,15,14,2,3,12]],
-        [[13,2,8,4,6,15,11,1,10,9,3,14,5,0,12,7],[1,15,13,8,10,3,7,4,12,5,6,11,0,14,9,2],[7,11,4,1,9,12,14,2,0,6,10,13,15,3,5,8],[2,1,14,7,4,10,8,13,15,12,9,0,3,5,6,11]]
-    ];
+/* ============================================================
+   MODIFIED TRIPLE DES IMPLEMENTATION
+   Sesuai Alur_Modifikasi_Triple_DES.txt
+   ============================================================ */
 
-    // --- HELPER FUNCTIONS ---
-    function hexToBin(hex) {
-        return hex.split('').map(char => parseInt(char, 16).toString(2).padStart(4, '0')).join('');
+// --- TABEL STANDAR DES (Lampiran A) ---
+const E_TABLE = [
+    32, 1, 2, 3, 4, 5,
+    4, 5, 6, 7, 8, 9,
+    8, 9, 10, 11, 12, 13,
+    12, 13, 14, 15, 16, 17,
+    16, 17, 18, 19, 20, 21,
+    20, 21, 22, 23, 24, 25,
+    24, 25, 26, 27, 28, 29,
+    28, 29, 30, 31, 32, 1
+];
+
+const P_TABLE = [
+    16, 7, 20, 21, 29, 12, 28, 17,
+    1, 15, 23, 26, 5, 18, 31, 10,
+    2, 8, 24, 14, 32, 27, 3, 9,
+    19, 13, 30, 6, 22, 11, 4, 25
+];
+
+const PC1_TABLE = [
+    57, 49, 41, 33, 25, 17, 9,
+    1, 58, 50, 42, 34, 26, 18,
+    10, 2, 59, 51, 43, 35, 27,
+    19, 11, 3, 60, 52, 44, 36,
+    63, 55, 47, 39, 31, 23, 15,
+    7, 62, 54, 46, 38, 30, 22,
+    14, 6, 61, 53, 45, 37, 29,
+    21, 13, 5, 28, 20, 12, 4
+];
+
+const PC2_TABLE = [
+    14, 17, 11, 24, 1, 5,
+    3, 28, 15, 6, 21, 10,
+    23, 19, 12, 4, 26, 8,
+    16, 7, 27, 20, 13, 2,
+    41, 52, 31, 37, 47, 55,
+    30, 40, 51, 45, 33, 48,
+    44, 49, 39, 56, 34, 53,
+    46, 42, 50, 36, 29, 32
+];
+
+const SHIFT_SCHEDULE = [1, 1, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 1];
+
+// --- S-BOX 4-BIT BIJEKTIF (Lampiran B.1) ---
+// Diambil dari baris ke-0 S1-S8 DES standar
+const S_BOXES = [
+    [14, 4, 13, 1, 2, 15, 11, 8, 3, 10, 6, 12, 5, 9, 0, 7],  // S1
+    [15, 1, 8, 14, 6, 11, 3, 4, 9, 7, 2, 13, 12, 0, 5, 10],  // S2
+    [10, 0, 9, 14, 6, 3, 15, 5, 1, 13, 12, 7, 11, 4, 2, 8],  // S3
+    [7, 13, 14, 3, 0, 6, 9, 10, 1, 2, 8, 5, 11, 12, 4, 15],  // S4
+    [2, 12, 4, 1, 7, 10, 11, 6, 8, 5, 3, 15, 13, 0, 14, 9],  // S5
+    [12, 1, 10, 15, 9, 2, 6, 8, 0, 13, 3, 4, 14, 7, 5, 11],  // S6
+    [4, 11, 2, 14, 15, 0, 8, 13, 3, 12, 9, 7, 5, 10, 6, 1],  // S7
+    [13, 2, 8, 4, 6, 15, 11, 1, 10, 9, 3, 14, 5, 0, 12, 7]   // S8
+];
+
+// --- S-BOX INVERS (Lampiran B.2) ---
+const INV_S_BOXES = [
+    [14, 3, 4, 8, 1, 12, 10, 15, 7, 13, 9, 6, 11, 2, 0, 5],   // IS1
+    [13, 1, 10, 6, 7, 14, 4, 9, 2, 8, 15, 5, 12, 11, 3, 0],   // IS2
+    [1, 8, 14, 5, 13, 7, 4, 11, 15, 2, 0, 12, 10, 9, 3, 6],   // IS3
+    [4, 8, 9, 3, 14, 11, 5, 0, 10, 6, 7, 12, 13, 1, 2, 15],   // IS4
+    [13, 3, 0, 10, 2, 9, 7, 4, 8, 15, 5, 6, 1, 12, 14, 11],   // IS5
+    [8, 1, 5, 10, 11, 14, 6, 13, 7, 4, 2, 15, 0, 9, 12, 3],   // IS6
+    [5, 15, 2, 8, 0, 12, 14, 11, 6, 10, 13, 1, 9, 7, 3, 4],   // IS7
+    [13, 7, 1, 10, 3, 12, 4, 15, 2, 9, 8, 6, 14, 0, 11, 5]    // IS8
+];
+
+// --- STATE UNTUK TAMPILAN ---
+let flowSteps = [];
+let allBlocksData = [];
+let currentMode = 'encrypt';
+let currentBlockIndex = 0;
+let roundDetailLevel = 'summary';
+
+// --- UTILITAS ---
+function hexToBin(hex) {
+    return hex.split('').map(c => parseInt(c, 16).toString(2).padStart(4, '0')).join('');
+}
+
+function binToHex(bin) {
+    let hex = '';
+    for (let i = 0; i < bin.length; i += 4) {
+        hex += parseInt(bin.substr(i, 4), 2).toString(16).toUpperCase();
     }
-    function binToHex(bin) {
-        let hex = "";
-        for (let i = 0; i < bin.length; i += 4) { hex += parseInt(bin.substr(i, 4), 2).toString(16).toUpperCase(); }
-        return hex;
+    return hex;
+}
+
+function binToBytes(bin) {
+    let bytes = [];
+    for (let i = 0; i < bin.length; i += 8) {
+        bytes.push(parseInt(bin.substr(i, 8), 2));
     }
-    function permute(input, table) { return table.map(pos => input[pos - 1]).join(''); }
-    function xor(a, b) { return a.split('').map((bit, i) => bit === b[i] ? '0' : '1').join(''); }
+    return bytes;
+}
 
-    function generateSubkeys(keyHex) {
-        let keyBin = hexToBin(keyHex);
-        const PC1 = [57, 49, 41, 33, 25, 17, 9, 1, 58, 50, 42, 34, 26, 18, 10, 2, 59, 51, 43, 35, 27, 19, 11, 3, 60, 52, 44, 36, 63, 55, 47, 39, 31, 23, 15, 7, 62, 54, 46, 38, 30, 22, 14, 6, 61, 53, 45, 37, 29, 21, 13, 5, 28, 20, 12, 4];
-        const PC2 = [14, 17, 11, 24, 1, 5, 3, 28, 15, 6, 21, 10, 23, 19, 12, 4, 26, 8, 16, 7, 27, 20, 13, 2, 41, 52, 31, 37, 47, 55, 30, 40, 51, 45, 33, 48, 44, 49, 39, 56, 34, 53, 46, 42, 50, 36, 29, 32];
-        const shifts = [1, 1, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 1];
-        let permutedKey = permute(keyBin, PC1);
-        let left = permutedKey.substr(0, 28);
-        let right = permutedKey.substr(28, 28);
-        let subkeys = [];
-        for (let i = 0; i < 16; i++) {
-            left = left.substr(shifts[i]) + left.substr(0, shifts[i]);
-            right = right.substr(shifts[i]) + right.substr(0, shifts[i]);
-            subkeys.push(permute(left + right, PC2));
+function bytesToHex(bytes) {
+    return bytes.map(b => b.toString(16).padStart(2, '0').toUpperCase()).join('');
+}
+
+function permute(input, table) {
+    return table.map(pos => input[pos - 1]).join('');
+}
+
+function xor(a, b) {
+    return a.split('').map((bit, i) => bit === b[i] ? '0' : '1').join('');
+}
+
+function rotateLeft(str, n) {
+    return str.substr(n) + str.substr(0, n);
+}
+
+function formatBin(bin, group = 4) {
+    return bin.match(new RegExp(`.{1,${group}}`, 'g')).join(' ');
+}
+
+function formatBin32(bin) {
+    return bin.match(/.{1,8}/g).join(' ');
+}
+
+// --- KEY SCHEDULE ---
+function generateSubkeys(keyHex) {
+    let keyBin = hexToBin(keyHex);
+    let permutedKey = permute(keyBin, PC1_TABLE);
+    let C = permutedKey.substr(0, 28);
+    let D = permutedKey.substr(28, 28);
+    let subkeys = [];
+    let scheduleDetails = [];
+
+    for (let i = 0; i < 16; i++) {
+        C = rotateLeft(C, SHIFT_SCHEDULE[i]);
+        D = rotateLeft(D, SHIFT_SCHEDULE[i]);
+        let cd = C + D;
+        let subkey = permute(cd, PC2_TABLE);
+        subkeys.push(subkey);
+        scheduleDetails.push({
+            round: i + 1,
+            shift: SHIFT_SCHEDULE[i],
+            C: C,
+            D: D,
+            subkey: subkey
+        });
+    }
+    return { subkeys, scheduleDetails };
+}
+
+// --- FUNGSI f MODIFIKASI (tanpa S-Box) ---
+function f_mod(R, K) {
+    // a. Ekspansi: E(R) 32->48
+    let expanded = permute(R, E_TABLE);
+    // b. XOR subkey
+    let xored = xor(expanded, K);
+    // c. Kompresi Fold 48->32
+    // y_j = t_j XOR t_{j+32} untuk j=1..16
+    // y_j = t_j untuk j=17..32
+    let Y = '';
+    for (let j = 0; j < 16; j++) {
+        Y += (xored[j] === xored[j + 32] ? '0' : '1');
+    }
+    for (let j = 16; j < 32; j++) {
+        Y += xored[j];
+    }
+    // d. Permutasi P
+    return permute(Y, P_TABLE);
+}
+
+// --- SUBFINAL (S-Box akhir) ---
+function subFinal(A, B, useInverse = false) {
+    const boxes = useInverse ? INV_S_BOXES : S_BOXES;
+    let processHalf = (half) => {
+        let result = '';
+        for (let j = 0; j < 8; j++) {
+            let nibble = parseInt(half.substr(j * 4, 4), 2);
+            let substituted = boxes[j][nibble];
+            result += substituted.toString(2).padStart(4, '0');
         }
-        return subkeys;
+        return result;
+    };
+    return { A: processHalf(A), B: processHalf(B) };
+}
+
+// --- FEISTEL 16 PUTARAN ---
+function feistel16(L0, R0, subkeys, trackRounds = false) {
+    let L = L0;
+    let R = R0;
+    let rounds = [];
+
+    for (let i = 0; i < 16; i++) {
+        let prevL = L;
+        let prevR = R;
+        L = R;
+        let fResult = f_mod(R, subkeys[i]);
+        R = xor(prevL, fResult);
+
+        if (trackRounds) {
+            rounds.push({
+                round: i + 1,
+                subkey: subkeys[i],
+                L_before: prevL,
+                R_before: prevR,
+                f_input: R,
+                f_output: fResult,
+                L_after: L,
+                R_after: R
+            });
+        }
     }
 
-    function modifiedDES(blockBin, subkeys, isDecrypt) {
-        if (isDecrypt) subkeys = [...subkeys].reverse();
-        let current = permute(blockBin, IP);
-        let L = current.substr(0, 32);
-        let R = current.substr(32, 32);
+    // SWAP setelah putaran 16
+    let A = R;
+    let B = L;
 
-        for (let i = 0; i < 16; i++) {
-            let prevL = L;
-            L = R;
-            let expandedR = permute(R, E);
-            let xored = xor(expandedR, subkeys[i]);
-            // Modifikasi: Lewati S-Box, langsung potong bit agar bisa masuk P-Box
-            let reduced = xored.substr(0, 32);
-            let fResult = permute(reduced, P);
-            R = xor(prevL, fResult);
-        }
-
-        let combined = R + L;
-        let sBoxedResult = "";
-        // Modifikasi Utama: S-Box diterapkan di sini (akhir 16 round)
-        for (let i = 0; i < 8; i++) {
-            let chunk = combined.substr(i * 6, 6);
-            let row = parseInt(chunk[0] + chunk[5], 2);
-            let col = parseInt(chunk.substr(1, 4), 2);
-            let val = S_BOXES[i][row][col];
-            sBoxedResult += val.toString(2).padStart(4, '0');
-        }
-        let finalBlock = sBoxedResult + combined.substr(32, 32);
-        return permute(finalBlock, FP);
+    if (trackRounds) {
+        rounds.push({ swap: true, A: A, B: B });
     }
 
-    function addStep(title, description) {
-        const stepsList = document.getElementById('stepsList');
-        const div = document.createElement('div');
-        div.className = 'flow-step';
-        div.innerHTML = `<h4>${title}</h4><p>${description}</p>`;
-        stepsList.appendChild(div);
+    return { A, B, rounds };
+}
+
+// --- ENCRYPT/DECRYPT MOD PER TAHAP ---
+function encMod(L0, R0, keyHex, trackDetails = false) {
+    const { subkeys, scheduleDetails } = generateSubkeys(keyHex);
+    const { A, B, rounds } = feistel16(L0, R0, subkeys, trackDetails);
+    const { A: A_final, B: B_final } = subFinal(A, B, false);
+
+    return {
+        output: A_final + B_final,
+        A_before_sbox: A,
+        B_before_sbox: B,
+        A_after_sbox: A_final,
+        B_after_sbox: B_final,
+        subkeys,
+        scheduleDetails,
+        feistelRounds: rounds
+    };
+}
+
+function decMod(A1, B1, keyHex, trackDetails = false) {
+    const { subkeys, scheduleDetails } = generateSubkeys(keyHex);
+    // 1. S-Box Invers
+    const { A, B } = subFinal(A1, B1, true);
+    // 2. Feistel dengan subkey terbalik
+    const reversedSubkeys = [...subkeys].reverse();
+    const { A: L0, B: R0, rounds } = feistel16(A, B, reversedSubkeys, trackDetails);
+    // 3. Output L0 || R0
+    return {
+        output: L0 + R0,
+        A_before_inv_sbox: A1,
+        B_before_inv_sbox: B1,
+        A_after_inv_sbox: A,
+        B_after_inv_sbox: B,
+        subkeys,
+        scheduleDetails,
+        feistelRounds: rounds
+    };
+}
+
+// --- PADDING ---
+function addPadding(hexStr) {
+    // hexStr length in hex digits
+    let len = hexStr.length;
+    let shortfall = 16 - (len % 16);
+    if (shortfall === 0) shortfall = 16;
+    // padding value = shortfall in hex (2 digits)
+    let padVal = shortfall.toString(16).padStart(2, '0').toUpperCase();
+    // repeat for shortfall/2 bytes
+    let padBytes = shortfall / 2;
+    let padding = padVal.repeat(padBytes);
+    return hexStr + padding;
+}
+
+function removePadding(hexStr) {
+    if (hexStr.length === 0) return hexStr;
+    let lastByte = parseInt(hexStr.substr(-2), 16);
+    let removeBytes = lastByte / 2;
+    if (removeBytes > 0 && removeBytes <= 8) {
+        return hexStr.substr(0, hexStr.length - removeBytes * 2);
+    }
+    return hexStr;
+}
+
+// --- PROSES UTAMA ---
+function process3DES_Mod(inputHex, k1, k2, k3, mode, trackDetails = true) {
+    // Input sudah dalam hex 64-bit per blok
+    let blocks = [];
+    for (let i = 0; i < inputHex.length; i += 16) {
+        blocks.push(inputHex.substr(i, 16));
     }
 
-    function processCrypto(mode) {
-        const stepsList = document.getElementById('stepsList');
-        stepsList.innerHTML = ""; // Reset steps
-        document.getElementById('flowExplanation').style.display = "block";
+    let results = [];
+    let allSteps = [];
 
-        const plaintext = document.getElementById('plaintext').value;
-        const k1 = document.getElementById('key1').value;
-        const k2 = document.getElementById('key2').value;
-        const k3 = document.getElementById('key3').value;
+    for (let blkIdx = 0; blkIdx < blocks.length; blkIdx++) {
+        let block = blocks[blkIdx];
+        let blockSteps = [];
 
-        if (k1.length !== 16 || k2.length !== 16 || k3.length !== 16) {
-            alert("Kunci harus 16 karakter Hex!"); return;
-        }
+        // Step: Input block
+        blockSteps.push({
+            title: `Blok ${blkIdx + 1}: Input`,
+            desc: `Blok 64-bit: ${block}`,
+            data: { block }
+        });
 
-        addStep("1. Input Handling", `Menerima ${mode === 'encrypt' ? 'Plainteks' : 'Chiperteks'}: <span class="highlight">${plaintext}</span>. Data dikonversi ke format Biner 64-bit.`);
+        // Step: Bagi 2
+        let L0 = block.substr(0, 8);
+        let R0 = block.substr(8, 8);
+        let L0_bin = hexToBin(L0);
+        let R0_bin = hexToBin(R0);
+        blockSteps.push({
+            title: `Blok ${blkIdx + 1}: Bagi 2 (L0 | R0)`,
+            desc: `L0 = ${L0} (${formatBin32(L0_bin)})\nR0 = ${R0} (${formatBin32(R0_bin)})`,
+            data: { L0, R0, L0_bin, R0_bin }
+        });
 
-        let inputBin = "";
-        if (/^[0-9A-Fa-f]+$/.test(plaintext) && plaintext.length % 2 === 0) {
-            inputBin = hexToBin(plaintext);
-        } else {
-            inputBin = plaintext.split('').map(c => c.charCodeAt(0).toString(2).padStart(8, '0')).join('');
-        }
-        while (inputBin.length % 64 !== 0) inputBin += '00000000';
-
-        addStep("2. Key Generation", "Menghasilkan 16 subkey untuk masing-masing KEY 1, KEY 2, dan KEY 3 menggunakan algoritma Key Schedule DES.");
-
-        let subkeys1 = generateSubkeys(k1);
-        let subkeys2 = generateSubkeys(k2);
-        let subkeys3 = generateSubkeys(k3);
-
-        addStep("3. Triple DES Structure", `Memulai struktur 3DES: ${mode === 'encrypt' ? '<b>Enkripsi(K3) -> Dekripsi(K2) -> Enkripsi(K1)</b>' : '<b>Dekripsi(K1) -> Enkripsi(K2) -> Dekripsi(K3)</b>'}.`);
-
-        let block = inputBin.substr(0, 64); // Ambil blok pertama untuk demo alur
-        let finalBin = "";
+        let currentL = L0_bin;
+        let currentR = R0_bin;
+        let stageOutput = '';
 
         if (mode === 'encrypt') {
-            addStep("4. Tahap DES-1 (KEY 3)", "Melakukan Initial Permutation (IP), diikuti 16 putaran Feistel tanpa S-Box.");
-            let res = modifiedDES(block, subkeys3, false);
-            addStep("5. Modifikasi S-Box Akhir (Tahap 1)", "Data 64-bit diproses melalui S-Box standar sekaligus, lalu diakhiri dengan Permutasi Akhir (FP).");
+            // TAHAP 1: ENC_Mod dengan K1
+            blockSteps.push({
+                title: `Blok ${blkIdx + 1}: TAHAP 1 - ENC_Mod(K1)`,
+                desc: `Enkripsi dengan KEY 1`,
+                data: { stage: 1, key: k1, type: 'enc' }
+            });
+            let res1 = encMod(currentL, currentR, k1, trackDetails);
+            stageOutput = res1.output;
+            blockSteps.push({
+                title: `Blok ${blkIdx + 1}: Hasil Tahap 1`,
+                desc: `Output: ${binToHex(stageOutput)}`,
+                data: res1
+            });
 
-            addStep("6. Tahap DES-2 (KEY 2)", "Melakukan proses Dekripsi menggunakan KEY 2 dengan alur modifikasi yang sama.");
-            res = modifiedDES(res, subkeys2, true);
+            // TAHAP 2: DEC_Mod dengan K2
+            let A1 = stageOutput.substr(0, 32);
+            let B1 = stageOutput.substr(32, 32);
+            blockSteps.push({
+                title: `Blok ${blkIdx + 1}: TAHAP 2 - DEC_Mod(K2)`,
+                desc: `Dekripsi dengan KEY 2`,
+                data: { stage: 2, key: k2, type: 'dec', input: stageOutput }
+            });
+            let res2 = decMod(A1, B1, k2, trackDetails);
+            stageOutput = res2.output;
+            blockSteps.push({
+                title: `Blok ${blkIdx + 1}: Hasil Tahap 2`,
+                desc: `Output: ${binToHex(stageOutput)}`,
+                data: res2
+            });
 
-            addStep("7. Tahap DES-3 (KEY 1)", "Melakukan proses Enkripsi akhir menggunakan KEY 1.");
-            finalBin = modifiedDES(res, subkeys1, false);
+            // TAHAP 3: ENC_Mod dengan K3
+            let L0_3 = stageOutput.substr(0, 32);
+            let R0_3 = stageOutput.substr(32, 32);
+            blockSteps.push({
+                title: `Blok ${blkIdx + 1}: TAHAP 3 - ENC_Mod(K3)`,
+                desc: `Enkripsi dengan KEY 3`,
+                data: { stage: 3, key: k3, type: 'enc', input: stageOutput }
+            });
+            let res3 = encMod(L0_3, R0_3, k3, trackDetails);
+            stageOutput = res3.output;
+            blockSteps.push({
+                title: `Blok ${blkIdx + 1}: Hasil Tahap 3 (CIPHERTEKS)`,
+                desc: `Cipherteks: ${binToHex(stageOutput)}`,
+                data: res3
+            });
         } else {
-            addStep("4. Tahap DES-1 (KEY 1)", "Melakukan Dekripsi awal dengan KEY 1 menggunakan alur modifikasi.");
-            let res = modifiedDES(block, subkeys1, true);
-            addStep("5. Tahap DES-2 (KEY 2)", "Melakukan Enkripsi balik dengan KEY 2.");
-            res = modifiedDES(res, subkeys2, false);
-            addStep("6. Tahap DES-3 (KEY 3)", "Melakukan Dekripsi akhir dengan KEY 3.");
-            finalBin = modifiedDES(res, subkeys3, true);
+            // DEKRIPSI: DEC_Mod(K3) -> ENC_Mod(K2) -> DEC_Mod(K1)
+            // Tahap 1: DEC_Mod dengan K3
+            let A1 = currentL;
+            let B1 = currentR;
+            blockSteps.push({
+                title: `Blok ${blkIdx + 1}: TAHAP 1 - DEC_Mod(K3)`,
+                desc: `Dekripsi dengan KEY 3`,
+                data: { stage: 1, key: k3, type: 'dec' }
+            });
+            let res1 = decMod(A1, B1, k3, trackDetails);
+            stageOutput = res1.output;
+            blockSteps.push({
+                title: `Blok ${blkIdx + 1}: Hasil Tahap 1`,
+                desc: `Output: ${binToHex(stageOutput)}`,
+                data: res1
+            });
+
+            // Tahap 2: ENC_Mod dengan K2
+            let L0_2 = stageOutput.substr(0, 32);
+            let R0_2 = stageOutput.substr(32, 32);
+            blockSteps.push({
+                title: `Blok ${blkIdx + 1}: TAHAP 2 - ENC_Mod(K2)`,
+                desc: `Enkripsi dengan KEY 2`,
+                data: { stage: 2, key: k2, type: 'enc', input: stageOutput }
+            });
+            let res2 = encMod(L0_2, R0_2, k2, trackDetails);
+            stageOutput = res2.output;
+            blockSteps.push({
+                title: `Blok ${blkIdx + 1}: Hasil Tahap 2`,
+                desc: `Output: ${binToHex(stageOutput)}`,
+                data: res2
+            });
+
+            // Tahap 3: DEC_Mod dengan K1
+            let A2 = stageOutput.substr(0, 32);
+            let B2 = stageOutput.substr(32, 32);
+            blockSteps.push({
+                title: `Blok ${blkIdx + 1}: TAHAP 3 - DEC_Mod(K1)`,
+                desc: `Dekripsi dengan KEY 1`,
+                data: { stage: 3, key: k1, type: 'dec', input: stageOutput }
+            });
+            let res3 = decMod(A2, B2, k1, trackDetails);
+            stageOutput = res3.output;
+            blockSteps.push({
+                title: `Blok ${blkIdx + 1}: Hasil Tahap 3 (PLAINTEKS)`,
+                desc: `Plainteks (dengan padding): ${binToHex(stageOutput)}`,
+                data: res3
+            });
         }
 
-        let resultHex = binToHex(finalBin);
-        let resultText = "";
-        for (let i = 0; i < resultHex.length; i += 2) {
-            let code = parseInt(resultHex.substr(i, 2), 16);
-            if (code >= 32 && code <= 126) resultText += String.fromCharCode(code);
-            else resultText += ".";
-        }
-
-        addStep("8. Output Final", `Proses selesai. Hasil dikonversi kembali ke format Hex dan Teks.`);
-
-        document.getElementById('resultOutput').style.display = "block";
-        document.getElementById('resultTitle').innerText = mode === 'encrypt' ? "Hasil Enkripsi:" : "Hasil Dekripsi:";
-        document.getElementById('hexResult').innerText = resultHex;
-        document.getElementById('textResult').innerText = resultText;
-
-        window.scrollTo({ top: document.getElementById('resultOutput').offsetTop, behavior: 'smooth' });
+        let finalHex = binToHex(stageOutput);
+        results.push(finalHex);
+        allBlocksData.push({ steps: blockSteps, finalHex });
     }
+
+    return { results, allBlocksData };
+}
+
+// --- TAMPILAN FLOW ---
+function addStep(title, description, data = null, isDetail = false) {
+    flowSteps.push({ title, description, data, isDetail });
+}
+
+function renderFlow() {
+    const container = document.getElementById('stepsList');
+    container.innerHTML = '';
+
+    const blocksData = allBlocksData[currentBlockIndex];
+    if (!blocksData) return;
+
+    const steps = blocksData.steps;
+    const detailLevel = document.getElementById('roundDetailLevel').value;
+
+    steps.forEach((step, idx) => {
+        const div = document.createElement('div');
+        div.className = 'flow-step';
+
+        let html = `<h4>${step.title}</h4>`;
+
+        if (step.data) {
+            const d = step.data;
+
+            if (d.L0_bin !== undefined) {
+                html += `<p class="label">L0 (hex): ${d.L0}</p>`;
+                html += `<p class="label">R0 (hex): ${d.R0}</p>`;
+                html += `<div class="binary-display">L0: ${formatBin32(d.L0_bin)}\nR0: ${formatBin32(d.R0_bin)}</div>`;
+            } else if (d.stage !== undefined) {
+                html += `<p class="label">${d.type === 'enc' ? 'ENKRIPSI' : 'DEKRIPSI'} Tahap ${d.stage} dengan ${d.key}</p>`;
+            } else if (d.output !== undefined) {
+                // hasil tahap
+            } else if (d.subkeys) {
+                // key schedule detail
+            }
+
+            if (d.A_before_sbox !== undefined) {
+                // ENC_Mod result
+                html += `<div class="step-block">`;
+                html += `<p class="label">Setelah Feistel 16 putaran + SWAP:</p>`;
+                html += `<p>A = ${binToHex(d.A_before_sbox)} (${formatBin32(d.A_before_sbox)})</p>`;
+                html += `<p>B = ${binToHex(d.B_before_sbox)} (${formatBin32(d.B_before_sbox)})</p>`;
+                html += `<p class="label">Setelah SubFinal (S-Box akhir):</p>`;
+                html += `<p>A' = ${binToHex(d.A_after_sbox)} (${formatBin32(d.A_after_sbox)})</p>`;
+                html += `<p>B' = ${binToHex(d.B_after_sbox)} (${formatBin32(d.B_after_sbox)})</p>`;
+                html += `<p class="label">Output Tahap: ${binToHex(d.A_after_sbox + d.B_after_sbox)}</p>`;
+                html += `</div>`;
+
+                // Feistel rounds detail
+                if (detailLevel === 'full' && d.feistelRounds) {
+                    html += `<button class="toggle-btn" onclick="toggleRounds(this, ${idx})">Tampilkan 16 Putaran Feistel</button>`;
+                    html += `<div class="round-detail" id="rounds-${idx}">`;
+                    d.feistelRounds.forEach(r => {
+                        if (r.swap) {
+                            html += `<p><strong>SWAP:</strong> A = R16 = ${binToHex(r.A)}, B = L16 = ${binToHex(r.B)}</p>`;
+                        } else {
+                            html += `<p><strong>Putaran ${r.round}:</strong> L=${binToHex(r.L_after).padStart(8,'0')} R=${binToHex(r.R_after).padStart(8,'0')} | f(R,K${r.round})=${binToHex(r.f_output).padStart(8,'0')} | SK=${r.subkey.substr(0,12)}...</p>`;
+                        }
+                    });
+                    html += `</div>`;
+                }
+            } else if (d.A_before_inv_sbox !== undefined) {
+                // DEC_Mod result
+                html += `<div class="step-block">`;
+                html += `<p class="label">Input ke DEC_Mod:</p>`;
+                html += `<p>A' = ${binToHex(d.A_before_inv_sbox)} (${formatBin32(d.A_before_inv_sbox)})</p>`;
+                html += `<p>B' = ${binToHex(d.B_before_inv_sbox)} (${formatBin32(d.B_before_inv_sbox)})</p>`;
+                html += `<p class="label">Setelah SubFinalInv (S-Box Invers):</p>`;
+                html += `<p>A = ${binToHex(d.A_after_inv_sbox)} (${formatBin32(d.A_after_inv_sbox)})</p>`;
+                html += `<p>B = ${binToHex(d.B_after_inv_sbox)} (${formatBin32(d.B_after_inv_sbox)})</p>`;
+                html += `<p class="label">Setelah Feistel 16 putaran (subkey terbalik) + SWAP:</p>`;
+                html += `<p>L0 = ${binToHex(d.output.substr(0,32))} (${formatBin32(d.output.substr(0,32))})</p>`;
+                html += `<p>R0 = ${binToHex(d.output.substr(32,32))} (${formatBin32(d.output.substr(32,32))})</p>`;
+                html += `<p class="label">Output Tahap: ${binToHex(d.output)}</p>`;
+                html += `</div>`;
+
+                if (detailLevel === 'full' && d.feistelRounds) {
+                    html += `<button class="toggle-btn" onclick="toggleRounds(this, ${idx})">Tampilkan 16 Putaran Feistel</button>`;
+                    html += `<div class="round-detail" id="rounds-${idx}">`;
+                    d.feistelRounds.forEach(r => {
+                        if (r.swap) {
+                            html += `<p><strong>SWAP:</strong> L0 = R16 = ${binToHex(r.A)}, R0 = L16 = ${binToHex(r.B)}</p>`;
+                        } else {
+                            html += `<p><strong>Putaran ${r.round} (SK urut ke-${r.round} dari belakang):</strong> L=${binToHex(r.L_after).padStart(8,'0')} R=${binToHex(r.R_after).padStart(8,'0')} | f=${binToHex(r.f_output).padStart(8,'0')}</p>`;
+                        }
+                    });
+                    html += `</div>`;
+                }
+            }
+        }
+
+        html += `<p>${step.description}</p>`;
+        div.innerHTML = html;
+        container.appendChild(div);
+    });
+
+    // Update progress
+    const progress = ((currentBlockIndex + 1) / allBlocksData.length) * 100;
+    document.getElementById('progressFill').style.width = progress + '%';
+}
+
+function toggleRounds(btn, idx) {
+    const detail = document.getElementById(`rounds-${idx}`);
+    if (detail.classList.contains('visible')) {
+        detail.classList.remove('visible');
+        btn.textContent = 'Tampilkan 16 Putaran Feistel';
+    } else {
+        detail.classList.add('visible');
+        btn.textContent = 'Sembunyikan Putaran Feistel';
+    }
+}
+
+function updateFlowDisplay() {
+    currentBlockIndex = parseInt(document.getElementById('blockSelect').value) || 0;
+    renderFlow();
+    updateBlockInfo();
+}
+
+function updateBlockInfo() {
+    const select = document.getElementById('blockSelect');
+    const info = document.getElementById('blockInfo');
+    if (select.options.length > 0) {
+        info.textContent = ` (${currentBlockIndex + 1} dari ${allBlocksData.length})`;
+    }
+}
+
+function populateBlockSelector(numBlocks) {
+    const select = document.getElementById('blockSelect');
+    select.innerHTML = '';
+    for (let i = 0; i < numBlocks; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `Blok ${i + 1}`;
+        select.appendChild(opt);
+    }
+    document.getElementById('blockSelector').style.display = numBlocks > 1 ? 'block' : 'none';
+}
+
+// --- MAIN PROCESS ---
+function processCrypto(mode) {
+    currentMode = mode;
+    flowSteps = [];
+    allBlocksData = [];
+    currentBlockIndex = 0;
+
+    const plaintext = document.getElementById('plaintext').value.trim();
+    const k1 = document.getElementById('key1').value.trim().toUpperCase();
+    const k2 = document.getElementById('key2').value.trim().toUpperCase();
+    const k3 = document.getElementById('key3').value.trim().toUpperCase();
+
+    if (!/^[0-9A-F]{16}$/.test(k1) || !/^[0-9A-F]{16}$/.test(k2) || !/^[0-9A-F]{16}$/.test(k3)) {
+        alert("Kunci harus 16 karakter Hex (0-9, A-F)!");
+        return;
+    }
+
+    document.getElementById('flowExplanation').style.display = "block";
+    document.getElementById('resultOutput').style.display = "none";
+    document.getElementById('stepsList').innerHTML = '<p style="text-align:center; color:#7f8c8d;">Memproses...</p>';
+
+    // Convert input to hex
+    let inputHex = '';
+    if (/^[0-9A-Fa-f]+$/.test(plaintext) && plaintext.length % 2 === 0) {
+        inputHex = plaintext.toUpperCase();
+    } else {
+        // Text to hex
+        inputHex = plaintext.split('').map(c => c.charCodeAt(0).toString(16).padStart(2, '0').toUpperCase()).join('');
+    }
+
+    // Add padding for encryption
+    let paddedHex = inputHex;
+    if (mode === 'encrypt') {
+        paddedHex = addPadding(inputHex);
+        addStep('1. Padding', `Plainteks: ${inputHex}\nSetelah padding: ${paddedHex}`, { original: inputHex, padded: paddedHex });
+    } else {
+        addStep('1. Input Cipherteks', `Cipherteks: ${inputHex}`, { input: inputHex });
+    }
+
+    // Key schedules
+    addStep('2. Key Schedule', `Menghasilkan 16 subkey untuk K1, K2, K3`);
+    const ks1 = generateSubkeys(k1);
+    const ks2 = generateSubkeys(k2);
+    const ks3 = generateSubkeys(k3);
+
+    // Show first few subkeys
+    addStep('2a. Subkey K1 (sample)', `K1.1 = ${ks1.subkeys[0].substr(0,12)}... K1.16 = ${ks1.subkeys[15].substr(0,12)}...`);
+    addStep('2b. Subkey K2 (sample)', `K2.1 = ${ks2.subkeys[0].substr(0,12)}... K2.16 = ${ks2.subkeys[15].substr(0,12)}...`);
+    addStep('2c. Subkey K3 (sample)', `K3.1 = ${ks3.subkeys[0].substr(0,12)}... K3.16 = ${ks3.subkeys[15].substr(0,12)}...`);
+
+    // Process 3DES
+    addStep('3. Struktur 3DES Modifikasi', mode === 'encrypt'
+        ? 'ENC_Mod(K1) → DEC_Mod(K2) → ENC_Mod(K3)'
+        : 'DEC_Mod(K3) → ENC_Mod(K2) → DEC_Mod(K1)');
+
+    const result = process3DES_Mod(paddedHex, k1, k2, k3, mode, true);
+    allBlocksData = result.allBlocksData;
+
+    // Final result
+    let finalHex = result.results.join('');
+    let displayHex = finalHex;
+
+    if (mode === 'decrypt') {
+        // Remove padding
+        displayHex = removePadding(finalHex);
+        addStep('4. Hapus Padding', `Hasil dekripsi: ${finalHex}\nSetelah hapus padding: ${displayHex}`);
+    }
+
+    addStep(`${mode === 'encrypt' ? '4' : '5'}. Hasil Akhir`, `${mode === 'encrypt' ? 'Cipherteks' : 'Plainteks'}: ${displayHex}`);
+
+    // Convert to text for display
+    let resultText = '';
+    for (let i = 0; i < displayHex.length; i += 2) {
+        let code = parseInt(displayHex.substr(i, 2), 16);
+        if (code >= 32 && code <= 126) resultText += String.fromCharCode(code);
+        else resultText += '.';
+    }
+
+    populateBlockSelector(allBlocksData.length);
+    document.getElementById('blockSelect').value = '0';
+    updateFlowDisplay();
+
+    document.getElementById('resultOutput').style.display = "block";
+    document.getElementById('resultTitle').innerText = mode === 'encrypt' ? "Hasil Enkripsi:" : "Hasil Dekripsi:";
+    document.getElementById('hexResult').innerText = displayHex;
+    document.getElementById('textResult').innerText = resultText;
+
+    window.scrollTo({ top: document.getElementById('resultOutput').offsetTop, behavior: 'smooth' });
+}
+
+// Inisialisasi
+document.getElementById('roundDetailLevel').addEventListener('change', updateFlowDisplay);
 </script>
 </body>
 </html>
